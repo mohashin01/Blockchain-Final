@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taxpayers | Government Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        :root { --primary: #1e3a8a; --primary-light: #3b82f6; --bg-body: #f3f4f6; --text-main: #1f2937; --text-muted: #6b7280; --border: #e5e7eb; --sidebar-width: 260px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-main); display: flex; min-height: 100vh; }
+        
+        /* Sidebar (Same as Dashboard) */
+        .sidebar { width: var(--sidebar-width); background: #0f172a; color: white; display: flex; flex-direction: column; position: fixed; height: 100vh; padding: 24px; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; margin-bottom: 40px; color: white; text-decoration: none; }
+        .nav-menu { list-style: none; flex-grow: 1; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.1); color: white; }
+        .user-mini { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; align-items: center; gap: 10px; }
+        .user-avatar { width: 36px; height: 36px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        
+        /* Main Content */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 32px 40px; }
+        .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .page-title h1 { font-size: 28px; font-weight: 700; color: #111827; }
+        
+        /* Taxpayer Table Specifics */
+        .card { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 16px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: #f9fafb; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 16px 24px; font-size: 14px; border-bottom: 1px solid #f3f4f6; color: var(--text-main); vertical-align: middle; }
+        tr:hover td { background: #f9fafb; }
+        .wallet-badge { font-family: monospace; background: #eff6ff; color: var(--primary); padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+        .name-bold { font-weight: 600; color: #1f2937; }
+        .email-muted { font-size: 12px; color: #6b7280; }
+        
+        .logout-icon { color: #94a3b8; cursor: pointer; transition: 0.2s; }
+        .logout-icon:hover { color: #f87171; }
+
+        @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="brand"><i class="fa-solid fa-building-columns"></i> <span>GovPortal</span></a>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="taxpayers.html" class="nav-link active"><i class="fa-solid fa-users"></i> Taxpayers</a></li>
+        </ul>
+        <div class="user-mini">
+            <div class="user-avatar"><i class="fa-solid fa-user-shield"></i></div>
+            <div style="flex:1; margin-left: 10px;"><h4 id="username-display">Admin</h4><span style="font-size:11px; color:#aaa">Treasury</span></div>
+            <span id="logoutBtn" class="logout-icon" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-area">
+            <div class="page-title">
+                <h1>Registered Taxpayers</h1>
+                <p>Manage and view all citizens registered in the tax system</p>
+            </div>
+        </header>
+
+        <div class="card">
+            <div style="overflow-x: auto;">
+                <table id="taxpayersTable">
+                    <thead>
+                        <tr>
+                            <th>Taxpayer Details</th>
+                            <th>Linked Wallet</th>
+                            <th>Total Tax Paid</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taxpayersList">
+                        <tr><td colspan="4" style="text-align:center; padding: 30px; color:#aaa;">Loading records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

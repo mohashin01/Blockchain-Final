@@ -1,0 +1,30 @@
+{
+  "name": "blockchain-tax-dapp",
+  "version": "1.0.0",
+  "description": "A DApp for a thesis project on blockchain-based tax systems.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "blockchain",
+    "thesis",
+    "tax",
+    "wallet"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.13.1",
+    "express": "^4.19.2",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "hardhat": "^2.19.4"
+  },
+  "type": "module"
+}

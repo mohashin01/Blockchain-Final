@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxpayer Dashboard - Smart Tax Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+
+    <style>
+        :root {
+            /* Brand Colors */
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #0ea5e9;
+            
+            /* Dashboard Specific Colors */
+            --bg-body: #eff4fa;
+            --card-blue-grad: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            --card-purple-grad: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            --btn-dark: #111827;
+            --btn-blue: #2563eb;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --success-bg: #ecfdf5;
+            --success-text: #059669;
+
+            /* Navbar Colors */
+            --nav-bg: #d1e7e2;
+            --nav-icon-bg: #0f766e;
+            --nav-text: #0f172a;
+            --login-btn: #be123c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR STYLES --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: var(--nav-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon { width: 40px; height: 40px; background-color: var(--nav-icon-bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; }
+        .logo-text-group { display: flex; flex-direction: column; }
+        .logo-main { font-family: 'Merriweather', serif; font-weight: 700; font-size: 1.4rem; color: var(--nav-text); line-height: 1.1; }
+        .logo-sub { font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 700; color: var(--nav-icon-bg); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+        .nav-link { text-decoration: none; color: #64748b; font-weight: 600; font-size: 0.95rem; margin-right: 20px; transition: 0.2s; }
+        .nav-link:hover { color: var(--nav-text); }
+        .btn-logout { background: none; border: 1px solid #ef4444; color: #ef4444; padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-logout:hover { background: #ef4444; color: white; }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* CONNECT SCREEN */
+        .connect-view {
+            text-align: center;
+            background: white;
+            padding: 60px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            max-width: 500px;
+            margin: 80px auto;
+        }
+        .connect-btn {
+            background: var(--btn-blue);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: transform 0.2s;
+        }
+        .connect-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3); }
+
+        /* DASHBOARD CONTENT */
+        .hidden { display: none !important; }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header-title h2 { font-size: 1.8rem; font-weight: 700; color: #111827; }
+        
+        .user-pill {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5563;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* STATS CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            padding: 30px;
+            border-radius: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .card-blue { background: var(--card-blue-grad); }
+        .card-purple { background: var(--card-purple-grad); }
+
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+        
+        .stat-sub {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .card-bg-icon {
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 8rem;
+            opacity: 0.1;
+            transform: rotate(-15deg);
+        }
+
+        /* TRANSACTION TABLE */
+        .table-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .table-header h3 { font-size: 1.2rem; font-weight: 700; color: #111827; }
+        .view-link { font-size: 0.9rem; color: var(--btn-blue); text-decoration: none; font-weight: 500; }
+        .view-link:hover { text-decoration: underline; }
+
+        table { width: 100%; border-collapse: collapse; }
+        
+        th {
+            text-align: left;
+            padding: 15px 0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #9ca3af;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        td {
+            padding: 20px 0;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f3f4f6;
+            color: #374151;
+        }
+        
+        tr:last-child td { border-bottom: none; }
+
+        .tx-hash {
+            background: #eff6ff;
+            color: var(--btn-blue);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        
+        .status-badge {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+
+        /* BUTTONS */
+        .action-btn { padding: 20px; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .btn-send { background-color: var(--btn-blue); color: white; display: inline-flex; padding: 12px 24px; font-size: 0.9rem;}
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .modal-content {
+            background: white; padding: 40px; border-radius: 24px;
+            width: 90%; max-width: 450px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        .modal-content h3 { font-size: 1.5rem; margin-bottom: 20px; }
+        .form-input {
+            width: 100%; padding: 14px; margin-bottom: 15px;
+            border: 1px solid var(--border); border-radius: 12px;
+            font-size: 1rem; outline: none; transition: 0.2s;
+        }
+        .form-input:focus { border-color: var(--btn-blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .close-modal { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #9ca3af; }
+
+        /* TOAST NOTIFICATION */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 3000;
+        }
+        .toast {
+            background: white; border-left: 4px solid var(--primary);
+            padding: 15px 20px; border-radius: 8px; margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            min-width: 300px;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        
+        /* TAILWIND UTILITIES (Required for dynamic parts) */
+        .bg-white { background-color: white; }
+        .p-6 { padding: 1.5rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .md\:flex-row { flex-direction: row; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-6 { gap: 1.5rem; }
+        .text-left { text-align: left; }
+        .text-lg { font-size: 1.125rem; }
+        .font-bold { font-weight: 700; }
+        .text-gray-800 { color: #1f2937; }
+        .text-sm { font-size: 0.875rem; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-900 { color: #111827; }
+        .bg-orange-50 { background-color: #fff7ed; }
+        .border { border-width: 1px; }
+        .border-orange-200 { border-color: #fed7aa; }
+        .text-center { text-align: center; }
+        .text-orange-500 { color: #f97316; }
+        .text-orange-600 { color: #ea580c; }
+        .text-3xl { font-size: 1.875rem; }
+        .text-4xl { font-size: 2.25rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .inline-block { display: inline-block; }
+        .bg-orange-600 { background-color: #ea580c; }
+        .hover\:bg-orange-700:hover { background-color: #c2410c; }
+        .text-white { color: white; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .px-8 { padding-left: 2rem; padding-right: 2rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .transition { transition-property: all; transition-timing-function: cubic-bezier(0.4,0,0.2,1); transition-duration: 150ms; }
+        .bg-\[\#1e3a8a\] { background-color: #1e3a8a; }
+        .hover\:bg-\[\#1e40af\]:hover { background-color: #1e40af; }
+        .hover\:text-blue-600:hover { color: #2563eb; }
+        .underline { text-decoration: underline; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .text-base { font-size: 1rem; }
+        .text-xs { font-size: 0.75rem; }
+        .text-green-600 { color: #16a34a; }
+        .border-blue-100 { border-color: #dbeafe; }
+        .gap-3 { gap: 0.75rem; }
+        .mb-16 { margin-bottom: 4rem; } /* Increased Space */
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 15px; padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .stat-card { min-height: 150px; }
+            .md\:flex-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">
+            <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="logo-text-group">
+                <span class="logo-main">Smart Tax Portal</span>
+                <span class="logo-sub">Official Public Ledger</span>
+            </div>
+        </a>
+        
+        <div style="display:flex; align-items:center; gap:20px;">
+            <a href="../index.html" class="nav-link">Home</a>
+            <button id="logoutBtn" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <div id="toast-container"></div>
+
+    <div class="container">
+
+        <div id="connect-view" class="connect-view">
+            <div style="background:#e0e7ff; width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px auto; color:var(--btn-blue); font-size:2rem;">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h2 style="font-size:2rem; margin-bottom:10px;">Connect Your Wallet</h2>
+            <p style="color:#6b7280; margin-bottom:20px;">Securely link your MetaMask wallet to access your tax dashboard.</p>
+            <button id="connectWalletBtn" class="connect-btn">
+                <i class="fa-brands fa-ethereum"></i> Connect MetaMask
+            </button>
+        </div>
+
+        <div id="wallet-view" class="hidden">
+            
+            <div class="dashboard-header">
+                <div class="header-title">
+                    <h2>Taxpayer Dashboard</h2>
+                </div>
+                <div class="user-pill">
+                    <i class="fa-solid fa-user-circle" style="color:#9ca3af;"></i>
+                    <span id="username-display">0x...</span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card card-blue">
+                    <div class="stat-label">
+                        <i class="fa-solid fa-wallet"></i> Wallet Balance
+                    </div>
+                    <div id="liveBalanceBDT" class="stat-value">৳ 0.00</div>
+                    <div class="stat-sub">
+                        <span id="liveBalanceETH">-- ETH</span> | 
+                        <span id="liveBalanceUSD">$0.00 USD</span>
+                    </div>
+                    <i class="fa-brands fa-ethereum card-bg-icon"></i>
+                </div>
+
+                <div class="stat-card card-purple">
+                    <div class="stat-label">
+                        <i class="fa-solid fa-file-invoice-dollar"></i> Total Taxes Paid
+                    </div>
+                    <div id="totalPaidBDT" class="stat-value">৳ 0.00</div>
+                    <div class="stat-sub">Lifetime Contribution</div>
+                    <i class="fa-solid fa-check-circle card-bg-icon"></i>
+                </div>
+            </div>
+
+            <div id="tax-action-container" class="mb-16">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 text-center">
+                    <p class="text-gray-400">Checking tax status...</p>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h3>Transaction History</h3>
+                    <a href="#" id="etherscan-link" target="_blank" class="view-link">View on Etherscan <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="30%">Tx Hash</th>
+                            <th width="30%">Date</th>
+                            <th width="20%">Amount</th>
+                            <th width="20%">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txTableBody">
+                        <tr>
+                            <td colspan="4" style="text-align:center; padding:40px; color:#9ca3af;">
+                                Loading transactions...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="sendModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal" id="closeSendModalBtn">&times;</button>
+            <div style="text-align:center; margin-bottom:20px; color:var(--btn-blue); font-size:2rem;"><i class="fa-solid fa-paper-plane"></i></div>
+            <h3 style="text-align:center;">Send Ethereum</h3>
+            
+            <label style="font-size:0.9rem; font-weight:600; margin-bottom:5px; display:block;">Recipient Address</label>
+            <input type="text" id="recipientAddress" class="form-input" placeholder="0x..." />
+            
+            <label style="font-size:0.9rem; font-weight:600; margin-bottom:5px; display:block;">Amount</label>
+            <input type="number" id="sendAmount" class="form-input" placeholder="0.00 ETH" step="0.0001" />
+            
+            <button id="confirmSendBtn" class="connect-btn" style="width:100%; justify-content:center;">
+                Confirm Transaction
+            </button>
+        </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+    
+    <script>
+        // Modal Helpers
+        const toggleModal = (modalId, show) => {
+            const modal = document.getElementById(modalId);
+            if(show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        };
+
+        // Send Modal Triggers
+        // Note: 'sendBtn' might not exist until 'tax-action-container' is rendered if you move it there
+        // But we kept send modal separate in HTML for direct transfers if needed.
+        
+        document.getElementById('closeSendModalBtn').addEventListener('click', () => toggleModal('sendModal', false));
+
+        // Close on background click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>National Tax Portal | Official Public Ledger</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Noto Serif Bengali', 'serif']
+                    },
+                    colors: {
+                        emerald: { 800: "#065f46", 900: "#064e3b" },
+                        teal: { 600: "#0d9488", 700: "#0f766e" },
+                        accentRed: "#be123c",
+                    },
+                    animation: { 
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blob': "blob 7s infinite"
+                    },
+                    keyframes: { 
+                        fadeInUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        blob: { "0%": { transform: "translate(0px, 0px) scale(1)" }, "33%": { transform: "translate(30px, -50px) scale(1.1)" }, "66%": { transform: "translate(-20px, 20px) scale(0.9)" }, "100%": { transform: "translate(0px, 0px) scale(1)" } }
+                    }
+                },
+            },
+        };
+    </script>
+
+    <style>
+        .glass-nav { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05); }
+        .hero-bg { background-color: #064e3b; background-image: radial-gradient(at 47% 33%, #0d9488 0, transparent 59%), radial-gradient(at 82% 65%, #065f46 0, transparent 55%); }
+        .chart-btn { padding: 5px 12px; border-radius: 20px; font-weight: 600; transition: all 0.2s; color: #64748b; background: rgba(241, 245, 249, 0.5); }
+        .chart-btn:hover { background: #e2e8f0; color: #065f46; }
+        .chart-btn.active { background: #065f46; color: white; box-shadow: 0 2px 4px rgba(6, 95, 70, 0.2); }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <div class="relative pt-32 pb-40 hero-bg overflow-hidden">
+        <div class="absolute top-0 -left-4 w-72 h-72 bg-teal-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
+        <div class="absolute top-0 -right-4 w-72 h-72 bg-emerald-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        
+        <nav class="glass-nav fixed w-full z-50 transition-all duration-300 shadow-sm/50 -mt-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20 items-center">
+                    <a href="/index.html" class="flex items-center gap-3 group">
+                        <div class="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-lg shadow-emerald-200/50 group-hover:scale-105 transition-transform">
+                            <span class="material-symbols-rounded text-white text-3xl">security</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xl font-extrabold text-slate-900 tracking-tight leading-none font-serif">Smart Tax Portal</span>
+                            <span class="text-[10px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 to-teal-600 uppercase tracking-widest mt-0.5">Official Public Ledger</span>
+                        </div>
+                    </a>
+                    <div class="hidden md:flex items-center gap-1 p-1 bg-gray-100/50 rounded-full border border-gray-200/50 backdrop-blur-md">
+                        <a href="/index.html" class="px-4 py-2 rounded-full text-sm font-bold text-emerald-800 bg-white shadow-sm transition-all">Home</a>
+                        <a href="/calculators.html" class="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-emerald-700 hover:bg-white/50 transition-all">Calculators</a>
+                        <a href="/about.html" class="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-emerald-700 hover:bg-white/50 transition-all">About</a>
+                        <a href="/contact.html" class="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-emerald-700 hover:bg-white/50 transition-all">Contact</a>
+                    </div>
+                    <div>
+                        <a href="/login-select.html" class="bg-gradient-to-r from-accentRed to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white px-6 py-2.5 rounded-full shadow-md text-sm font-bold uppercase tracking-wide flex items-center gap-2">
+                            <span class="material-symbols-rounded text-lg">login</span> Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-24 animate-fade-in-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-white/90 text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-sm">
+                <span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span></span>
+                Official Public Ledger • Fiscal Year 2025
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold font-serif text-white mb-4 tracking-tight leading-tight drop-shadow-sm">
+                National Revenue Transparency
+            </h1>
+            <p class="text-teal-50 text-lg max-w-3xl mx-auto font-medium leading-relaxed drop-shadow-sm">
+                The official decentralized registry for public tax records. Immutable, secure, and open for every citizen to audit in real-time.
+            </p>
+        </div>
+    </div>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-20 pb-16">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 animate-fade-in-up" style="animation-delay: 0.1s;">
+            
+            <div class="glass-card p-6 rounded-2xl group hover:border-blue-300/50 transition-all duration-300">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Registered Taxpayers</p>
+                        <h2 class="text-3xl font-extrabold text-slate-800 mt-2 font-serif" id="publicTotalUsers">0</h2>
+                    </div>
+                    <div class="p-3 bg-gradient-to-br from-blue-100 to-indigo-50 rounded-xl text-blue-700 shadow-sm group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-rounded text-3xl">groups</span>
+                    </div>
+                </div>
+                 <div class="flex items-center justify-between border-t border-gray-100 pt-3">
+                    <div class="flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 px-2 py-1 rounded-lg">
+                        <span class="material-symbols-rounded text-sm">trending_up</span> Active Citizens
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl flex flex-col justify-between group hover:border-teal-300/50 transition-all duration-300">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="h-2 w-2 rounded-full bg-teal-500"></div>
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Collection Trend</h3>
+                    </div>
+                    <div class="flex bg-gray-100/80 p-0.5 rounded-full">
+                        <button class="chart-btn active" onclick="updateChartFilter('7d', this)">7D</button>
+                        <button class="chart-btn" onclick="updateChartFilter('1m', this)">1M</button>
+                        <button class="chart-btn" onclick="updateChartFilter('all', this)">ALL</button>
+                    </div>
+                </div>
+                <div class="relative h-28 w-full">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden shadow-sm animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="px-6 py-5 border-b border-gray-100 bg-white/50 flex justify-between items-center backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-emerald-100/50 rounded-lg text-emerald-700">
+                         <span class="material-symbols-rounded">history_edu</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 font-serif">Recent Challan Activity</h3>
+                        <p class="text-xs text-slate-500 font-medium">Real-time automated ledger feed</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold border-b border-gray-100">
+                            <th class="py-4 px-6 pl-8">Taxpayer Entity</th>
+                            <th class="py-4 px-6">Challan Ref.</th>
+                            <th class="py-4 px-6">Amount (BDT / ETH)</th>
+                            <th class="py-4 px-6">Timestamp</th>
+                            <th class="py-4 px-6 pr-8 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="publicTxTableBody" class="divide-y divide-gray-50 text-sm bg-white/60">
+                        <tr><td colspan="5" class="text-center py-8 text-slate-400 font-medium italic">Connecting to national blockchain node...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div class="col-span-1 md:col-span-2 pr-8">
+                <div class="flex items-center gap-3 text-white mb-5">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-md">
+                        <span class="material-symbols-rounded text-white text-2xl">security</span>
+                    </div>
+                    <span class="font-bold font-serif text-xl tracking-tight">Smart Tax Portal</span>
+                </div>
+                <p class="text-sm leading-relaxed text-slate-400 font-medium">
+                    An official Government of Bangladesh initiative. Dedicated to establishing absolute fiscal transparency and public trust through secure, immutable blockchain technology.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold uppercase text-xs tracking-widest mb-5 after:content-[''] after:block after:w-10 after:h-0.5 after:bg-emerald-500 after:mt-2">Quick Links</h4>
+                <ul class="space-y-3 text-sm font-medium">
+                    <li><a href="#" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Ministry of Finance</a></li>
+                    <li><a href="/calculators.html" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Salary Tax Calculator</a></li>
+                    <li><a href="#" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Digital Bangladesh Vision</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold uppercase text-xs tracking-widest mb-5 after:content-[''] after:block after:w-10 after:h-0.5 after:bg-teal-500 after:mt-2">Support & Legal</h4>
+                <ul class="space-y-3 text-sm font-medium">
+                    <li><a href="#" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Verify Challan</a></li>
+                    <li><a href="/contact.html" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Help Desk (16122)</a></li>
+                    <li><a href="#" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><span class="material-symbols-rounded text-xs">chevron_right</span>Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="bg-slate-950 py-5 text-center text-xs text-slate-500 font-medium border-t border-slate-800/50 relative z-10">
+            &copy; 2025 Government of the People's Republic of Bangladesh. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script>
+        const SERVER_URL = "http://localhost:3005"; 
+        let revenueChart = null;
+        let globalTransactions = []; 
+        let currentPriceBDT = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initChart();
+            fetchPublicData();
+            setInterval(fetchPublicData, 10000); 
+        });
+
+        function initChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            let gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(13, 148, 136, 0.2)');
+            gradient.addColorStop(1, 'rgba(13, 148, 136, 0)');
+
+            revenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        borderColor: '#0d9488', 
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0d9488',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: {mode: 'index', intersect: false, backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: {family: 'Plus Jakarta Sans'}, bodyFont: {family: 'Plus Jakarta Sans'}} },
+                    scales: { x: { display: false }, y: { display: false } },
+                    interaction: { mode: 'nearest', axis: 'x', intersect: false }
+                }
+            });
+        }
+
+        async function fetchPublicData() {
+            try {
+                // Fetch Totals
+                const totalRes = await fetch(`${SERVER_URL}/getTotalCollected`);
+                const totalData = await totalRes.json();
+                currentPriceBDT = totalData.ethPriceBDT || 0;
+
+                // Fetch Users
+                const usersRes = await fetch(`${SERVER_URL}/getTaxpayers`);
+                const usersData = await usersRes.json();
+                document.getElementById('publicTotalUsers').textContent = (usersData.taxpayers || []).length;
+
+                // Fetch Transactions
+                const txRes = await fetch(`${SERVER_URL}/getTransactions`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const txData = await txRes.json();
+                
+                globalTransactions = txData.result || [];
+                updateTable(globalTransactions.slice(0, 10)); 
+                
+                if (!revenueChart.data.labels.length) updateChartFilter('all', null);
+
+            } catch (err) { console.error("Data error:", err); }
+        }
+
+        function updateTable(txs) {
+            const tbody = document.getElementById('publicTxTableBody');
+            if (!tbody || txs.length === 0) return;
+
+            tbody.innerHTML = txs.map(tx => {
+                const shortHash = tx.txHash ? `${tx.txHash.slice(0, 10)}...` : 'Processing';
+                const fullHash = tx.txHash || '#';
+                const ethAmt = parseFloat(tx.amountEth).toFixed(4);
+                const bdtAmt = (parseFloat(tx.amountEth) * currentPriceBDT).toLocaleString('en-BD', { minimumFractionDigits: 2 });
+                const name = tx.fullName || "Private Citizen";
+                const dateObj = new Date(tx.timestamp);
+                const dateStr = dateObj.toLocaleDateString() + " " + dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const initial = name.charAt(0).toUpperCase();
+
+                return `
+                    <tr class="hover:bg-blue-50/30 border-b border-gray-50 last:border-0 transition-colors group">
+                        <td class="py-4 px-6 pl-8 font-semibold text-slate-700">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+                                    ${initial}
+                                </div>
+                                ${name}
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <a href="https://sepolia.etherscan.io/tx/${fullHash}" target="_blank" class="font-mono text-xs font-medium text-blue-600 bg-blue-50/80 px-2.5 py-1 rounded-md hover:bg-blue-100 transition-colors border border-blue-100/50">
+                                ${shortHash}
+                            </a>
+                        </td>
+                        <td class="py-4 px-6">
+                            <div class="font-extrabold text-emerald-700 text-sm">৳ ${bdtAmt}</div>
+                            <div class="text-xs text-slate-400 font-medium mt-0.5">${ethAmt} ETH</div>
+                        </td>
+                        <td class="py-4 px-6 text-slate-500 font-medium text-sm">${dateStr}</td>
+                        <td class="py-4 px-6 pr-8 text-right">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100/50 shadow-sm">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> VERIFIED
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateChartFilter(range, btnElement) {
+            if(btnElement) {
+                document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            if(!globalTransactions.length || !revenueChart) return;
+
+            const now = Date.now();
+            let filteredTxs = [...globalTransactions];
+
+            if (range === '7d') filteredTxs = globalTransactions.filter(tx => tx.timestamp > (now - 7*24*60*60*1000));
+            else if (range === '1m') filteredTxs = globalTransactions.filter(tx => tx.timestamp > (now - 30*24*60*60*1000));
+
+            const sorted = filteredTxs.sort((a,b) => a.timestamp - b.timestamp);
+            let acc = 0;
+            const dataPoints = sorted.map(tx => { acc += parseFloat(tx.amountEth); return acc; });
+            const labels = sorted.map(tx => new Date(tx.timestamp).toLocaleDateString());
+
+            revenueChart.data.labels = labels;
+            revenueChart.data.datasets[0].data = dataPoints;
+            revenueChart.update();
+        }
+    </script>
+
+</body>
+</html>

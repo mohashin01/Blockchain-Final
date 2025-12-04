@@ -1,0 +1,98 @@
+/* --- Global Styles & Variables --- */
+:root {
+    --primary-color: #4285F4; /* Google Blue */
+    --primary-hover: #357ae8;
+    --background-color: #f5f7fa;
+    --card-background: #ffffff;
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --border-color: #dadce0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--background-color);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.container {
+    max-width: 500px;
+    width: 100%;
+}
+
+.card {
+    background-color: var(--card-background);
+    padding: 30px 40px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+/* --- Styles specifically for the Main Portal --- */
+.portal-card {
+    padding: 40px;
+}
+
+.portal-icon {
+    font-size: 48px;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: var(--text-primary);
+    margin: 0 0 10px 0;
+    font-size: 24px;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.portal-buttons {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.portal-button {
+    padding: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+}
+
+.user-button {
+    background-color: var(--primary-color);
+    color: white;
+}
+.user-button:hover {
+    background-color: var(--primary-hover);
+}
+
+.gov-button {
+    background-color: #e4e6eb;
+    color: var(--text-primary);
+}
+.gov-button:hover {
+    background-color: #d8dbe0;
+}
+

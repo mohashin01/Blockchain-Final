@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Smart Tax Portal</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            /* Branding Colors */
+            --primary: #4f46e5;
+            --secondary: #0ea5e9;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            /* Navbar Specific Colors (From your Image) */
+            --nav-bg: #d1e7e2;       /* Light Teal Background */
+            --nav-icon-bg: #0f766e;  /* Dark Teal Icon/Active */
+            --nav-text: #0f172a;
+            --login-btn: #be123c;    /* Red Button */
+            --login-hover: #9f1239;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           NAVBAR STYLES
+           ========================= */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: var(--nav-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            font-family: 'Inter', sans-serif;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--nav-icon-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .logo-text-group { display: flex; flex-direction: column; }
+
+        .logo-main {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--nav-text);
+            line-height: 1.1;
+        }
+
+        .logo-sub {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--nav-icon-bg);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255,255,255,0.6);
+            padding: 5px;
+            border-radius: 50px;
+            gap: 5px;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 8px 24px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover { color: var(--nav-text); }
+
+        .nav-link.active {
+            background-color: white;
+            color: var(--nav-icon-bg);
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn-login {
+            text-decoration: none;
+            background-color: var(--login-btn);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 10px 24px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-login:hover {
+            background-color: var(--login-hover);
+            transform: translateY(-1px);
+        }
+
+        /* =========================
+           CONTACT PAGE CONTENT
+           ========================= */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(10px);
+            height: 100%;
+        }
+
+        /* Info Card Styling */
+        .info-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        .info-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 20px; }
+        .info-text { color: rgba(255, 255, 255, 0.9); margin-bottom: 40px; line-height: 1.6; }
+        
+        .info-item { display: flex; align-items: center; margin-bottom: 25px; font-size: 1rem; }
+        .info-item i {
+            font-size: 1.2rem; margin-right: 15px; background: rgba(255, 255, 255, 0.2);
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+        }
+        
+        .social-links { margin-top: 50px; }
+        .social-links a { color: white; font-size: 1.5rem; margin-right: 20px; transition: transform 0.2s; display: inline-block; }
+        .social-links a:hover { transform: translateY(-3px); }
+
+        /* Form Styling */
+        .form-group { position: relative; margin-bottom: 25px; }
+        label { font-size: 0.9rem; font-weight: 500; color: var(--text-main); margin-bottom: 8px; display: block; }
+        
+        input, textarea {
+            width: 100%; padding: 15px; background: #f8fafc; border: 2px solid transparent;
+            border-radius: 12px; font-size: 1rem; font-family: 'Poppins', sans-serif; color: var(--text-main);
+            transition: 0.3s; outline: none;
+        }
+        input:focus, textarea:focus { background: white; border-color: var(--primary); box-shadow: 0 4px 15px rgba(79, 70, 229, 0.1); }
+        textarea { resize: vertical; height: 120px; }
+
+        .btn-send {
+            width: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; padding: 16px; font-size: 1.1rem; font-weight: 600; border: none; border-radius: 12px;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        }
+        .btn-send:hover { transform: translateY(-2px); box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.5); }
+        .btn-send:active { transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .navbar { flex-direction: column; gap: 15px; padding: 20px; }
+            .nav-menu { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .btn-login { width: 100%; justify-content: center; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .info-card { padding: 30px; text-align: center; }
+            .info-item { justify-content: center; }
+            .social-links { text-align: center; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR START -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="logo-text-group">
+                <span class="logo-main">Smart Tax Portal</span>
+                <span class="logo-sub">Official Public Ledger</span>
+            </div>
+        </a>
+
+        <div class="nav-menu">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="calculators.html" class="nav-link">Calculators</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="contact.html" class="nav-link active">Contact</a>
+        </div>
+
+<a href="login-select.html" class="btn-login">
+    <i class="fas fa-sign-in-alt"></i> LOGIN
+</a>
+    </nav>
+    <!-- NAVBAR END -->
+
+    <div class="container">
+        <header>
+            <h1>Get in Touch</h1>
+            <div class="subtitle">Have questions or feedback? We'd love to hear from you.</div>
+        </header>
+
+        <div class="contact-grid">
+            
+            <!-- Left Side: Info -->
+            <div class="card info-card">
+                <div class="info-title">Contact Information</div>
+                <p class="info-text">
+                    Fill out the form and our team will get back to you within 24 hours.
+                </p>
+                
+                <div class="info-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span>+880 1700 000 000</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>support@bdgovttax.com</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Dhaka, Bangladesh</span>
+                </div>
+
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <!-- Right Side: Form -->
+            <div class="card">
+                <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Message sent successfully!');">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" placeholder="Rubaiya Shaiyara" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="rubaiya@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" placeholder="Tax Inquiry" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea placeholder="Write your message here..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-send">Send Message</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

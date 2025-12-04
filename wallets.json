@@ -1,0 +1,99 @@
+{
+  "government": {
+    "username": "rubaiya01@gmail.com",
+    "password": "qwert12345",
+    "linkedAddress": "0x5be5f3e2f0D076d8DCb67F5eF26933AE89fDEa8b"
+  },
+  "taxpayers": [
+    {
+      "username": "emonmohashin@gmail.com",
+      "password": "qwert12345",
+      "fullName": "Mohashin Emon",
+      "linkedAddress": "0x0c61E55Fbe41f50Ff247105d550e10d97a06B75b",
+      "paidTaxes": [
+        {
+          "payerAddress": "0x0c61E55Fbe41f50Ff247105d550e10d97a06B75b",
+          "amountEth": 0.1,
+          "txHash": "0x5ee4ace76bf213715b576977adb1a09bb199411c9697d25729ff09014c64d62e",
+          "timestamp": 1764747727860
+        },
+        {
+          "payerAddress": "0x0c61E55Fbe41f50Ff247105d550e10d97a06B75b",
+          "amountEth": 0.1,
+          "txHash": "0xc6fb4354e17e4bfcd79ccc20fe28a08a9c52f0a086f1f62dbdffab0e0d395ade",
+          "timestamp": 1764843316102
+        },
+        {
+          "payerAddress": "0x0c61E55Fbe41f50Ff247105d550e10d97a06B75b",
+          "amountEth": 0.0452,
+          "txHash": "0x674f773ad096968d71036eea90750d6530a070556aa7da595cccb53040e5a248",
+          "timestamp": 1764845281506
+        },
+        {
+          "payerAddress": "0x0c61E55Fbe41f50Ff247105d550e10d97a06B75b",
+          "amountEth": 0.05914,
+          "txHash": "0xa31ecfe1cefad8d41432a5a9eab0a755f97356d58e330adf828a3f1bd4827724",
+          "timestamp": 1764860365409
+        }
+      ],
+      "tin": "111111111111",
+      "annualIncome": 830000,
+      "taxPayable": 23000
+    },
+    {
+      "username": "foysal01@gmail.com",
+      "password": "qwert12345",
+      "fullName": "Mahedy Foysal",
+      "linkedAddress": "0xE156483be7F206a62c9Fdc60EaB9e5864bc3F4af",
+      "paidTaxes": [
+        {
+          "payerAddress": "0xE156483be7F206a62c9Fdc60EaB9e5864bc3F4af",
+          "amountEth": 0.0564,
+          "txHash": "0x2ea7ca033b580604382021e5d323381e022c94c49549bf56d1f884519e5e6adf",
+          "timestamp": 1764751011216
+        }
+      ]
+    },
+    {
+      "username": "Alvee01@gmail.com",
+      "password": "qwert12345",
+      "fullName": "Fazleh Alvee",
+      "linkedAddress": "0x5c25c9CA7E7AbdDA60B3f06032EfC3e258A36F45",
+      "paidTaxes": [
+        {
+          "payerAddress": "0x5c25c9CA7E7AbdDA60B3f06032EfC3e258A36F45",
+          "amountEth": 0.123,
+          "txHash": "0x705643943a43ee09a0c0b17f589af3f31a40ffd5ab9f3b2e0e22e248dd6ca15c",
+          "timestamp": 1764758802340
+        },
+        {
+          "payerAddress": "0x5c25c9CA7E7AbdDA60B3f06032EfC3e258A36F45",
+          "amountEth": 0.06762,
+          "txHash": "0x8e30aa03c1dc82bf0b2c749d2ed25840ce5ed9659e231eba1e5c134f34aa1b42",
+          "timestamp": 1764858232521
+        }
+      ],
+      "tin": "123456789123",
+      "annualIncome": 965000,
+      "taxPayable": 26300
+    },
+    {
+      "username": "mim01@gmail.com",
+      "password": "qwert12345",
+      "fullName": "Sumaiya Mim",
+      "linkedAddress": "0x66844ACb3D081157B20eB510402330DB4c3a0211",
+      "paidTaxes": [
+        {
+          "payerAddress": "0x66844ACb3D081157B20eB510402330DB4c3a0211",
+          "amountEth": 0.08372,
+          "txHash": "0x5f7bf5a741b0257bd96eefcfdbedd65d9da051599c3108bf44a76c0b031c7a0f",
+          "timestamp": 1764863662995
+        }
+      ],
+      "tin": "132032145321",
+      "taxPayable": 32600,
+      "annualIncome": 1136000
+    }
+  ],
+  "payments": []
+}

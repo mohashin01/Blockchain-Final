@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Treasury Dashboard | Government Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg-body: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #0f172a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            padding: 24px;
+            z-index: 100;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; margin-bottom: 40px; color: white; text-decoration: none; }
+        .nav-menu { list-style: none; flex-grow: 1; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: #94a3b8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.1); color: white; }
+        
+        /* USER CARD (Beautiful Design) */
+        .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .user-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+        .user-card:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.15); }
+        .user-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); flex-shrink: 0; }
+        .user-info { flex: 1; overflow: hidden; }
+        .user-email { font-size: 13px; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+        .user-role { font-size: 11px; color: #94a3b8; margin-top: 2px; display: block; }
+        .logout-btn-mini { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 16px; padding: 8px; border-radius: 8px; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .logout-btn-mini:hover { background: rgba(239, 68, 68, 0.15); }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 32px 40px; }
+        .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .page-title h1 { font-size: 28px; font-weight: 700; color: #111827; }
+        .network-badge { background: #dbeafe; color: var(--primary); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; }
+
+        /* STATS GRID */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .stat-card { padding: 24px; border-radius: 16px; color: white; position: relative; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; }
+        .card-blue { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+        .card-purple { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); }
+        
+        .stat-label { font-size: 14px; opacity: 0.9; margin-bottom: 8px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        
+        /* Updated for BDT Display */
+        .stat-value { font-size: 36px; font-weight: 700; margin-bottom: 4px; }
+        .stat-sub { font-size: 13px; opacity: 0.9; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; width: fit-content; display: inline-block; }
+        
+        .stat-icon-bg { position: absolute; right: -20px; bottom: -20px; font-size: 100px; opacity: 0.1; transform: rotate(-15deg); }
+
+        .btn-small {
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+            color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: 0.2s;
+            display: inline-flex; align-items: center; gap: 6px; margin-top: 15px; width: fit-content;
+        }
+        .btn-small:hover { background: rgba(255,255,255,0.3); }
+
+        /* TABLE SECTION */
+        .table-section { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; margin-top: 24px; }
+        .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 14px 24px; font-size: 12px; font-weight: 600; color: var(--text-muted); background: #f9fafb; text-transform: uppercase; }
+        td { padding: 16px 24px; font-size: 14px; border-bottom: 1px solid var(--border); color: #374151; }
+        .hidden { display: none !important; }
+
+        /* Connect View */
+        .connect-wrapper { display: flex; justify-content: center; align-items: center; height: 60vh; }
+        .connect-card { background: white; padding: 40px; border-radius: 16px; text-align: center; border: 1px solid var(--border); }
+        .btn-primary { background: var(--primary-light); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 16px; width: 300px; text-align: center; position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; }
+        .qr-code { margin: 20px auto; display: flex; justify-content: center; }
+        .address-text { font-family: monospace; font-size: 12px; background: #f3f4f6; padding: 8px; border-radius: 6px; word-break: break-all; margin-bottom: 15px; }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="brand">
+            <i class="fa-solid fa-building-columns"></i> <span>GovPortal</span>
+        </a>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="taxpayers.html" class="nav-link">
+                    <i class="fa-solid fa-users"></i> Taxpayers
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div class="user-info">
+                    <h4 id="username-display" class="user-email" title="Admin">Admin</h4>
+                    <span class="user-role">Treasury Official</span>
+                </div>
+                <button id="logoutBtn" class="logout-btn-mini" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-area">
+            <div class="page-title">
+                <h1>Treasury Dashboard</h1>
+                <p>Overview of wallet funds and tax records</p>
+            </div>
+            <div class="network-badge"><div class="dot"></div> Sepolia Testnet</div>
+        </header>
+
+        <div id="connect-view" class="connect-wrapper">
+            <div class="connect-card">
+                <div style="font-size: 48px; color: var(--primary); margin-bottom: 20px;"><i class="fa-solid fa-wallet"></i></div>
+                <h2>Connect Treasury Wallet</h2>
+                <p>Secure access required. Please connect the official Government MetaMask wallet.</p>
+                <button id="connectWalletBtn" class="btn-primary"><i class="fa-brands fa-meta"></i> Connect MetaMask</button>
+            </div>
+        </div>
+
+        <div id="wallet-view" class="hidden">
+            
+            <div class="stats-grid">
+                
+                <div class="stat-card card-blue">
+                    <div>
+                        <div class="stat-label"><i class="fa-solid fa-wallet"></i> Live Wallet Balance</div>
+                        
+                        <div id="liveBalanceBDT" class="stat-value">৳ 0.00</div>
+                        
+                        <div class="stat-sub">
+                            <span id="liveBalanceETH">-- ETH</span> • <span id="liveBalanceUSD">$0 USD</span>
+                        </div>
+                    </div>
+                    <button id="receiveBtn" class="btn-small"><i class="fa-solid fa-qrcode"></i> Receive</button>
+                    <i class="fa-brands fa-ethereum stat-icon-bg"></i>
+                </div>
+
+                <div class="stat-card card-purple">
+                    <div>
+                        <div class="stat-label"><i class="fa-solid fa-database"></i> Total Tax Revenue</div>
+                        
+                        <div id="dbRevenueBDT" class="stat-value">৳ 0.00</div>
+                        
+                        <div class="stat-sub">
+                            <span id="dbRevenueETH">-- ETH</span> Recorded
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-file-invoice-dollar stat-icon-bg"></i>
+                </div>
+
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <h3>Recent Transactions</h3>
+                    <a id="etherscan-link" href="#" target="_blank" style="color:#3b82f6; text-decoration:none; font-size:13px;">View on Block Explorer <i class="fa-solid fa-up-right-from-square"></i></a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tx Hash</th>
+                                <th>Name</th>
+                                <th>From Address</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTableBody">
+                            <tr><td colspan="5" style="text-align:center; padding: 20px; color:#aaa;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="receiveModal" class="modal-overlay hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

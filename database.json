@@ -1,0 +1,16 @@
+{
+  "government": {
+    "username": "government",
+    "password": "admin123",
+    "linkedAddress": "0x5be5f3e2f0d076d8dcb67f5ef26933ae89fdea8b",
+    "totalPaid": "0"
+  },
+  "taxpayers": [
+    {
+      "username": "rubaiya43",
+      "password": "qwert12345",
+      "linkedAddress": "0x0c61e55fbe41f50ff247105d550e10d97a06b75b",
+      "totalPaid": "0"
+    }
+  ]
+}
