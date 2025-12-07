@@ -1,6 +1,7 @@
 /* =========================================================
    TAXPAYER PORTAL - MAIN LOGIC
-   Handles: Login, Signup, Dashboard, and Blockchain Payments
+   Handles: Login, Dashboard, and Blockchain Payments
+   (Signup logic is handled directly in signup.html)
    ========================================================= */
 
 const SERVER_URL = "http://localhost:3005";
@@ -21,18 +22,14 @@ let userAddress = null;
    ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
-    const signupForm = document.getElementById('signupForm');
     const isDashboard = document.getElementById('username-display');
 
-    if (window.AUTH) window.AUTH = { attachStrength: (i, b) => handleStrength(i, b) };
-
     if (loginForm) initLogin(loginForm);
-    else if (signupForm) initSignup(signupForm);
     else if (isDashboard) initDashboard();
 });
 
 /* =========================================================
-   2. AUTHENTICATION
+   2. AUTHENTICATION (Login Only)
    ========================================================= */
 function initLogin(form) {
     form.addEventListener('submit', async (e) => {
@@ -64,38 +61,6 @@ function initLogin(form) {
     });
 }
 
-function initSignup(form) {
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fname = document.getElementById("fname").value.trim();
-        const lname = document.getElementById("lname").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const dob = document.getElementById("dob").value;
-        const password = document.getElementById("password").value;
-        const confirm = document.getElementById("confirmPassword").value;
-        const status = document.getElementById("status");
-        const btn = form.querySelector('.primary-btn');
-
-        if (password !== confirm) return showStatus(status, "Passwords do not match", true);
-        setLoading(btn, true, "Creating Account...");
-
-        try {
-            const res = await fetch(`${SERVER_URL}/signup`, {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: email, password, fullName: `${fname} ${lname}`, dob })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || "Signup failed");
-
-            showStatus(status, "Account created!", false);
-            setTimeout(() => window.location.href = "login.html", 1000);
-        } catch (err) {
-            showStatus(status, err.message, true);
-            setLoading(btn, false, "Create Account");
-        }
-    });
-}
-
 /* =========================================================
    3. DASHBOARD LOGIC
    ========================================================= */
@@ -106,33 +71,82 @@ function initDashboard() {
     document.getElementById("username-display").textContent = username;
     document.getElementById("connectWalletBtn").addEventListener("click", connectWallet);
     
+    // Logout Logic
     document.getElementById("logoutBtn").addEventListener("click", () => {
         sessionStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = '../../index.html';
     });
 
     checkLinkedWallet(username);
     checkTaxStatus(username);
 }
 
-// --- STATUS CARDS (Assessment Complete / Action Required) ---
+// --- STATUS CARDS (Assessment Complete / Action Required / Tax Cleared) ---
 async function checkTaxStatus(username) {
     const container = document.getElementById('tax-action-container');
     if (!container) return;
 
     try {
+        // 1. Get User Details
         const res = await fetch(`${SERVER_URL}/getUserDetails/${username}`);
         const user = await res.json();
 
-        if (user.taxPayable && user.taxPayable > 0) {
-            // SCENARIO A: TAX CALCULATED
-            const priceRes = await fetch(`${SERVER_URL}/getBalance`, { 
-                method: 'POST', headers: {'Content-Type':'application/json'}, 
-                body: JSON.stringify({address: '0x0000000000000000000000000000000000000000'}) 
-            }); 
-            const priceData = await priceRes.json();
-            const bdtRate = priceData.ethPriceBDT || 372000;
-            const ethAmount = (user.taxPayable / bdtRate).toFixed(5);
+        // 2. Get Live Prices
+        const priceRes = await fetch(`${SERVER_URL}/getBalance`, { 
+            method: 'POST', headers: {'Content-Type':'application/json'}, 
+            body: JSON.stringify({address: '0x0000000000000000000000000000000000000000'}) 
+        }); 
+        const priceData = await priceRes.json();
+        const bdtRate = priceData.ethPriceBDT || 372000;
+
+        // 3. Calculate Remaining Balance
+        const taxPayableBDT = user.taxPayable || 0;
+        const totalPaidEth = user.totalPaidEth || 0;
+        
+        // Convert paid ETH back to BDT
+        const totalPaidBDT = totalPaidEth * bdtRate;
+        
+        // Calculate remaining (buffer of 50 Taka for exchange rate fluctuations)
+        const remainingBDT = taxPayableBDT - totalPaidBDT;
+        const isFullyPaid = taxPayableBDT > 0 && remainingBDT <= 50; 
+
+        if (isFullyPaid) {
+            // === SCENARIO: TAX CLEARED (Green Card) ===
+            container.innerHTML = `
+                <div style="background: linear-gradient(to right, #f0fdf4, #dcfce7); border: 1px solid #86efac; border-left: 6px solid #16a34a; border-radius: 24px; padding: 30px; box-shadow: 0 15px 40px -10px rgba(22, 163, 74, 0.15); position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
+                    
+                    <i class="fa-solid fa-medal" style="position: absolute; right: -20px; top: -30px; font-size: 14rem; color: rgba(22, 163, 74, 0.08); transform: rotate(15deg); pointer-events: none;"></i>
+
+                    <div style="z-index: 10; flex: 1; min-width: 280px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="background: #16a34a; color: white; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; padding: 6px 14px; border-radius: 30px;">
+                                <i class="fa-solid fa-check-double"></i> TAX CLEARED
+                            </span>
+                            <span style="color: #166534; font-size: 0.9rem; font-weight: 600;">FY 2024-2025</span>
+                        </div>
+                        <div style="display: flex; align-items: baseline; gap: 8px;">
+                            <h2 style="font-size: 3rem; font-weight: 800; color: #14532d; line-height: 1; margin: 0;">
+                                ৳ 0.00
+                            </h2>
+                            <span style="font-size: 1.2rem; color: #15803d; font-weight: 600;">BDT</span>
+                        </div>
+                        <p style="margin-top: 10px; color: #166534; font-size: 1rem; font-weight: 600;">
+                            <i class="fa-solid fa-circle-check"></i> You have successfully paid your tax for this year.
+                        </p>
+                    </div>
+
+                    <div style="z-index: 10;">
+                        <button disabled style="background: #bbf7d0; color: #15803d; border: none; padding: 16px 40px; border-radius: 14px; font-size: 1.1rem; font-weight: 700; cursor: not-allowed; display: flex; align-items: center; gap: 10px; opacity: 0.8;">
+                            Payment Complete <i class="fa-solid fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+        } else if (taxPayableBDT > 0) {
+            // === SCENARIO: PAY REMAINING ===
+            const payAmountBDT = Math.max(0, remainingBDT);
+            const ethAmount = (payAmountBDT / bdtRate).toFixed(5);
 
             container.innerHTML = `
                 <div style="background: linear-gradient(to right, #ffffff, #f0fdf4); border: 1px solid #bbf7d0; border-left: 6px solid #10b981; border-radius: 24px; padding: 30px; box-shadow: 0 15px 40px -10px rgba(16, 185, 129, 0.1); position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
@@ -148,7 +162,7 @@ async function checkTaxStatus(username) {
                         </div>
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <h2 style="font-size: 3rem; font-weight: 800; color: #14532d; line-height: 1; margin: 0;">
-                                ৳ ${user.taxPayable.toLocaleString()}
+                                ৳ ${payAmountBDT.toLocaleString('en-BD', {maximumFractionDigits: 0})}
                             </h2>
                             <span style="font-size: 1.2rem; color: #15803d; font-weight: 600;">BDT</span>
                         </div>
@@ -170,7 +184,7 @@ async function checkTaxStatus(username) {
             document.getElementById('payTaxBtnDynamic').addEventListener('click', () => handlePayTax(ethAmount));
 
         } else {
-            // SCENARIO B: ACTION REQUIRED
+            // === SCENARIO: ACTION REQUIRED (Assessment Pending) ===
             container.innerHTML = `
                 <div style="background: #ffffff; border: 1px solid #fed7aa; border-left: 6px solid #f97316; border-radius: 24px; padding: 40px; box-shadow: 0 15px 40px -10px rgba(249, 115, 22, 0.1); position: relative; overflow: hidden; text-align: center;">
                     
@@ -265,7 +279,7 @@ async function fetchData() {
     } catch (e) { console.error(e); }
 }
 
-// --- FIXED: ROBUST HISTORY FETCHING ---
+// --- ROBUST HISTORY FETCHING ---
 async function fetchDBHistory(address, bdtRate) {
     const tbody = document.getElementById("txTableBody");
     try {
@@ -305,7 +319,7 @@ function updateTotalPaid(txs, bdtRate) {
     
     // Safely get elements
     const elBDT = document.getElementById("totalPaidBDT"); 
-    const elETH = document.getElementById("totalPaidETH"); // This might not exist in your HTML
+    const elETH = document.getElementById("totalPaidETH"); 
 
     if(elBDT) {
         elBDT.textContent = `৳ ${totalBdt.toLocaleString('en-BD', { minimumFractionDigits: 2 })}`;
@@ -367,8 +381,3 @@ async function handlePayTax(amountEth) {
 
 function showStatus(el, msg, isError) { el.textContent = msg; el.className = isError ? "status error" : "status success"; }
 function setLoading(btn, isLoading, text) { btn.disabled = isLoading; btn.textContent = text; }
-function handleStrength(input, bar) {
-    const len = input.value.length;
-    bar.style.width = Math.min(len * 10, 100) + '%';
-    bar.style.backgroundColor = len > 6 ? '#16a34a' : 'orange';
-}

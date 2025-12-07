@@ -122,11 +122,14 @@ app.post("/getBalance", async (req, res) => {
     }
 });
 
-// -------------------- /getTransactions --------------------
-app.post("/getTransactions", (req, res) => {
+// -------------------- /getTransactions (FIXED) --------------------
+app.post("/getTransactions", async (req, res) => { // Added 'async'
     try {
         const db = readDB();
         
+        // FIX: Fetch live prices so frontend can calculate BDT
+        const prices = await fetchEthPrices();
+
         const allTaxes = (db.taxpayers || []).flatMap(user => {
             const name = user.fullName || "Unknown User";
             return (user.paidTaxes || []).map(tx => ({
@@ -137,7 +140,12 @@ app.post("/getTransactions", (req, res) => {
 
         allTaxes.sort((a, b) => b.timestamp - a.timestamp);
 
-        res.json({ status: "1", result: allTaxes });
+        // FIX: Send 'ethPriceBDT' in response
+        res.json({ 
+            status: "1", 
+            result: allTaxes,
+            ethPriceBDT: prices.bdt 
+        });
     } catch (err) {
         console.error("Error /getTransactions:", err);
         res.status(500).json({ error: "Failed to read transactions" });
@@ -157,12 +165,16 @@ app.get("/getUserDetails/:username", (req, res) => {
         
         if (!user) return res.status(404).json({ message: "User not found" });
 
+        // NEW: Calculate Total Paid ETH so frontend knows if tax is cleared
+        const totalPaidEth = (user.paidTaxes || []).reduce((sum, tx) => sum + (Number(tx.amountEth) || 0), 0);
+
         res.json({
             username: user.username,
             fullName: user.fullName,
             linkedAddress: user.linkedAddress,
             tin: user.tin || null,
-            taxPayable: user.taxPayable || 0 
+            taxPayable: user.taxPayable || 0,
+            totalPaidEth: totalPaidEth 
         });
     } catch (err) {
         console.error("Error getting user details:", err);

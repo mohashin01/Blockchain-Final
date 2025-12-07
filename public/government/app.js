@@ -5,7 +5,7 @@
 
 const SERVER_URL = "http://localhost:3005";
 
-// --- GLOBAL STATE ---
+// --- GLOBAL STATE ---s
 let govAddress = null;
 // Polling interval removed to prevent API rate limits
 
@@ -185,7 +185,7 @@ function renderTaxpayersTable(users, bdtPrice) {
 function setupLogout() {
     document.getElementById('logoutBtn')?.addEventListener('click', () => {
         sessionStorage.clear();
-        window.location.href = 'login.html';
+        window.location.href = '../../index.html';
     });
 }
 
